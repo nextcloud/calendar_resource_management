@@ -54,13 +54,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-versions: [ '8.3', '8.4', '8.5', '8.6' ]
-        server-versions: [ 'master' ]
-        include:
-          - php-versions: '8.4'
-            server-versions: 'stable35'
-          - php-versions: '8.3'
-            server-versions: 'stable34'
+        php-versions: [ '8.3', '8.4', '8.5']
+        server-versions: [ 'stable34', 'stable35' ]
 
     name: SQLite PHP ${{ matrix.php-versions }} Nextcloud ${{ matrix.server-versions }}
 

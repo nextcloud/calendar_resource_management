@@ -9,7 +9,7 @@
 	<name>Calendar Resource Management</name>
 	<summary>Manage shared resources and find available meeting rooms in Calendar</summary>
 	<description><![CDATA[Manage shared resources—including buildings, floors, meeting rooms, general resources, and vehicles—for use with Nextcloud Calendar. Find available rooms for selected time slots and choose an appropriate location when booking events.]]></description>
-	<version>1.1.0-dev.1</version>
+	<version>1.1.0</version>
 	<licence>agpl</licence>
 	<author>Hamza Mahjoubi</author>
 	<author homepage="https://github.com/nextcloud/groupware">Nextcloud Groupware Team</author>
@@ -21,8 +21,8 @@
 	<category>organization</category>
 	<bugs>https://github.com/nextcloud/calendar_resource_management</bugs>
 	<dependencies>
-		<php min-version="8.3" max-version="8.6" />
-		<nextcloud min-version="34" max-version="36"/>
+		<php min-version="8.3" max-version="8.5" />
+		<nextcloud min-version="34" max-version="35"/>
 	</dependencies>
 	<commands>
 		<command>OCA\CalendarResourceManagement\Command\CreateBuilding</command>
