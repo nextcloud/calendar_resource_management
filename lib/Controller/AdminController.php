@@ -31,6 +31,9 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 class AdminController extends Controller {
+	/** Largest value the integer columns of the database can store */
+	private const MAX_DB_INTEGER = 2147483647;
+
 	public function __construct(
 		string $appName,
 		IRequest $request,
@@ -418,8 +421,6 @@ class AdminController extends Controller {
 
 		try {
 			$vehicle = $this->vehicleService->createVehicle($name, $buildingId, $email, $vehicleType, $vehicleMake, $vehicleModel, $contactPersonUserId, $isElectric, $range, $seatingCapacity);
-		} catch (DoesNotExistException) {
-			return $this->error('The selected building does not exist', Http::STATUS_BAD_REQUEST);
 		} catch (ServiceException $e) {
 			return $this->serviceError($e);
 		} catch (Throwable $e) {
@@ -442,7 +443,7 @@ class AdminController extends Controller {
 		try {
 			$vehicle = $this->vehicleService->updateVehicle($id, $name, $buildingId, $email, $vehicleType, $vehicleMake, $vehicleModel, $contactPersonUserId, $isElectric, $range, $seatingCapacity);
 		} catch (DoesNotExistException) {
-			return $this->error('The vehicle does not exist', Http::STATUS_NOT_FOUND);
+			return $this->error($this->l10n->t('The vehicle does not exist'), Http::STATUS_NOT_FOUND);
 		} catch (ServiceException $e) {
 			return $this->serviceError($e);
 		} catch (Throwable $e) {
@@ -460,7 +461,7 @@ class AdminController extends Controller {
 		try {
 			$this->vehicleService->deleteVehicle($id);
 		} catch (DoesNotExistException) {
-			return $this->error('The vehicle does not exist', Http::STATUS_NOT_FOUND);
+			return $this->error($this->l10n->t('The vehicle does not exist'), Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
 			return $this->unexpectedError($e);
 		}
@@ -472,26 +473,31 @@ class AdminController extends Controller {
 
 	private function validateVehicle(string $name, ?int $buildingId, string $email, string $vehicleType, string $vehicleMake, string $vehicleModel, string $contactPersonUserId, ?int $range, ?int $seatingCapacity): ?JSONResponse {
 		if (trim($name) === '') {
-			return $this->error('A name is required', Http::STATUS_BAD_REQUEST);
+			return $this->error($this->l10n->t('A name is required'), Http::STATUS_BAD_REQUEST);
 		}
 		if ($buildingId === null) {
-			return $this->error('A building has to be selected', Http::STATUS_BAD_REQUEST);
+			return $this->error($this->l10n->t('A building has to be selected'), Http::STATUS_BAD_REQUEST);
 		}
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			return $this->error('A valid email address is required', Http::STATUS_BAD_REQUEST);
+			return $this->error($this->l10n->t('A valid email address is required'), Http::STATUS_BAD_REQUEST);
 		}
 
 		if (!in_array($vehicleType, ['bicycle', 'scooter', 'motorbike', 'car', 'plane', 'helicopter', 'other'], true)) {
-			return $this->error('A valid vehicle type is required', Http::STATUS_BAD_REQUEST);
+			return $this->error($this->l10n->t('A valid vehicle type is required'), Http::STATUS_BAD_REQUEST);
 		}
 		if (trim($vehicleMake) === '' || trim($vehicleModel) === '') {
-			return $this->error('Vehicle make and model are required', Http::STATUS_BAD_REQUEST);
+			// TRANSLATORS "Make" is the manufacturer of a vehicle, e.g. Volkswagen, and "model" its product name, e.g. Golf
+			return $this->error($this->l10n->t('Vehicle make and model are required'), Http::STATUS_BAD_REQUEST);
 		}
-		if (($range !== null && ($range < 0 || $range > 2147483647)) || ($seatingCapacity !== null && ($seatingCapacity < 0 || $seatingCapacity > 2147483647))) {
-			return $this->error('Range and seating capacity must be between 0 and 2147483647', Http::STATUS_BAD_REQUEST);
+		if ($range !== null && ($range < 0 || $range > self::MAX_DB_INTEGER)) {
+			// TRANSLATORS The distance a vehicle can travel with a full tank or battery
+			return $this->error($this->l10n->t('The range must be between %1$s and %2$s', [0, self::MAX_DB_INTEGER]), Http::STATUS_BAD_REQUEST);
+		}
+		if ($seatingCapacity !== null && ($seatingCapacity < 0 || $seatingCapacity > self::MAX_DB_INTEGER)) {
+			return $this->error($this->l10n->t('The seating capacity must be between %1$s and %2$s', [0, self::MAX_DB_INTEGER]), Http::STATUS_BAD_REQUEST);
 		}
 		if ($contactPersonUserId !== '' && !$this->userManager->userExists($contactPersonUserId)) {
-			return $this->error('The selected contact person does not exist', Http::STATUS_BAD_REQUEST);
+			return $this->error($this->l10n->t('The selected contact person does not exist'), Http::STATUS_BAD_REQUEST);
 		}
 
 		return null;

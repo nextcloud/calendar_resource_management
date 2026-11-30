@@ -18,6 +18,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\TTransactional;
 use OCP\AppFramework\Http;
 use OCP\IDBConnection;
+use OCP\IL10N;
 use OCP\Security\ISecureRandom;
 
 class VehicleService {
@@ -29,6 +30,7 @@ class VehicleService {
 		private BuildingMapper $buildingMapper,
 		private ISecureRandom $secureRandom,
 		private IDBConnection $db,
+		private IL10N $l10n,
 	) {
 	}
 
@@ -42,16 +44,16 @@ class VehicleService {
 	/**
 	 * Create a vehicle
 	 *
-	 * @throws DoesNotExistException If the building does not exist.
+	 * @throws ServiceException If the building does not exist.
 	 * @throws EmailAlreadyUsedException If another vehicle already uses the email address.
 	 */
 	public function createVehicle(string $name, int $buildingId, string $email = '', string $vehicleType = 'car', string $vehicleMake = '', string $vehicleModel = '', string $contactPersonUserId = '', bool $isElectric = false, ?int $range = null, ?int $seatingCapacity = null): VehicleModel {
 		// A vehicle without an existing building cannot be resolved by the calendar backend
-		$this->buildingMapper->find($buildingId);
+		$this->assertBuildingExists($buildingId);
 
 		try {
 			$this->vehicleMapper->findByEmail($email);
-			throw new EmailAlreadyUsedException('A vehicle with this email address already exists');
+			throw new EmailAlreadyUsedException($this->l10n->t('A vehicle with this email address already exists'));
 		} catch (DoesNotExistException) {
 			// The email address is still free
 		}
@@ -81,16 +83,12 @@ class VehicleService {
 	 */
 	public function updateVehicle(int $id, string $name, int $buildingId, string $email = '', string $vehicleType = 'car', string $vehicleMake = '', string $vehicleModel = '', string $contactPersonUserId = '', bool $isElectric = false, ?int $range = null, ?int $seatingCapacity = null): VehicleModel {
 		$vehicle = $this->vehicleMapper->find($id);
-		try {
-			$this->buildingMapper->find($buildingId);
-		} catch (DoesNotExistException $e) {
-			throw new ServiceException('The selected building does not exist', previous: $e, httpCode: Http::STATUS_BAD_REQUEST);
-		}
+		$this->assertBuildingExists($buildingId);
 
 		try {
 			$existing = $this->vehicleMapper->findByEmail($email);
 			if ($existing->getId() !== $id) {
-				throw new EmailAlreadyUsedException('A vehicle with this email address already exists');
+				throw new EmailAlreadyUsedException($this->l10n->t('A vehicle with this email address already exists'));
 			}
 		} catch (DoesNotExistException) {
 			// The email address is still free
@@ -121,5 +119,16 @@ class VehicleService {
 			$this->vehicleMapper->delete($vehicle);
 			$this->restrictionMapper->deleteAllByEntityTypeAndId('vehicle', $id);
 		}, $this->db);
+	}
+
+	/**
+	 * @throws ServiceException If the building does not exist.
+	 */
+	private function assertBuildingExists(int $buildingId): void {
+		try {
+			$this->buildingMapper->find($buildingId);
+		} catch (DoesNotExistException $e) {
+			throw new ServiceException($this->l10n->t('The selected building does not exist'), previous: $e, httpCode: Http::STATUS_BAD_REQUEST);
+		}
 	}
 }

@@ -14,6 +14,7 @@ import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
 import VehicleDialog from './dialogs/VehicleDialog.vue'
 import { nameById } from '../utils/entities.ts'
+import { vehicleTypeLabel } from '../utils/vehicles.ts'
 
 defineProps<{
 	buildings: Building[]
@@ -89,12 +90,12 @@ function submit(vehicle: NewVehicle): void {
 					<tr v-for="vehicle in vehicles" :key="vehicle.id">
 						<td>{{ vehicle.name }}</td>
 						<td>{{ vehicle.email || '-' }}</td>
-						<td>{{ vehicle.vehicleType || '-' }}</td>
+						<td>{{ vehicle.vehicleType ? vehicleTypeLabel(vehicle.vehicleType) : '-' }}</td>
 						<td>{{ nameById(buildings, vehicle.buildingId) }}</td>
 						<td>
 							<div class="crm-table__actions">
 								<NcButton
-									:aria-label="t('calendar_resource_management', 'Edit vehicle {name}', { name: vehicle.name })"
+									:aria-label="t('calendar_resource_management', 'Edit vehicle {name}', { name: vehicle.name }, { escape: false, sanitize: false })"
 									variant="tertiary"
 									@click="openDialog(vehicle)">
 									<template #icon>
@@ -102,7 +103,7 @@ function submit(vehicle: NewVehicle): void {
 									</template>
 								</NcButton>
 								<NcButton
-									:aria-label="t('calendar_resource_management', 'Delete vehicle {name}', { name: vehicle.name })"
+									:aria-label="t('calendar_resource_management', 'Delete vehicle {name}', { name: vehicle.name }, { escape: false, sanitize: false })"
 									variant="tertiary"
 									@click="emit('delete', vehicle.id)">
 									<template #icon>
