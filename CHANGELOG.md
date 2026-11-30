@@ -1,9 +1,16 @@
-# [1.1.0-dev.1](https://github.com/nextcloud/calendar_resource_management/compare/v1.0.0-rc.1...v1.1.0-dev.1) (2026-11-15)
+# [1.1.0](https://github.com/nextcloud/calendar_resource_management/compare/v1.0.0-rc.1...v1.1.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* **l10n:** Make the app translatable ([c943d17](https://github.com/nextcloud/calendar_resource_management/commit/c943d174842bc4cfae319e587dbd77a58d620f64))
 
 
 ### Features
 
+* **calendar_resource_management:** add vehicle management to admin settings ([d73b43b](https://github.com/nextcloud/calendar_resource_management/commit/d73b43be1ca59467d5c288ce8f97407512303095))
 * change view to a tabbed layout ([f382bf9](https://github.com/nextcloud/calendar_resource_management/commit/f382bf9c6916c8c669a6cd98b8c863340fb013e1))
+* **deps:** add PHP 8.6 support ([a50d118](https://github.com/nextcloud/calendar_resource_management/commit/a50d1181e5e793ed4b8cd523faf5dbddc6de59ad))
 * move input in to modals and allow editing ([bd0ec62](https://github.com/nextcloud/calendar_resource_management/commit/bd0ec626c15989824aeb7ef730d4964e25998c2d))
 
 # [1.0.0-rc.1](https://github.com/nextcloud/calendar_resource_management/compare/v0.10.0...v1.0.0-rc.1) (2026-08-24)

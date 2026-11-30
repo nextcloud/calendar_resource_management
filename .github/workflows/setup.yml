@@ -8,16 +8,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        php-versions: ['8.3', '8.4', '8.5', '8.6']
-        nextcloud-versions: ['master']
+        php-versions: ['8.3', '8.4', '8.5']
+        nextcloud-versions: ['stable34', 'stable35']
         db: ['mysql', 'sqlite', 'pgsql']
-        include:
-          - php-versions: '8.4'
-            db: 'sqlite'
-            nextcloud-versions: stable35
-          - php-versions: '8.3'
-            db: 'sqlite'
-            nextcloud-versions: stable34
     name: Nextcloud ${{ matrix.nextcloud-versions }} php${{ matrix.php-versions }} ${{ matrix.db }} setup testing
     services:
       mail-service:
