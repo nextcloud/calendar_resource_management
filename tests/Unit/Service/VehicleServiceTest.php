@@ -18,6 +18,7 @@ use OCA\CalendarResourceManagement\Service\VehicleService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IDBConnection;
+use OCP\IL10N;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
@@ -41,12 +42,16 @@ class VehicleServiceTest extends TestCase {
 		$this->restrictionMapper = $this->createMock(RestrictionMapper::class);
 		$this->db = $this->createMock(IDBConnection::class);
 
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
 		$this->service = new VehicleService(
 			$this->vehicleMapper,
 			$this->restrictionMapper,
 			$this->buildingMapper,
 			$secureRandom,
 			$this->db,
+			$l10n,
 		);
 	}
 
@@ -57,9 +62,13 @@ class VehicleServiceTest extends TestCase {
 			->willThrowException(new DoesNotExistException('nope'));
 		$this->vehicleMapper->expects(self::never())->method('insert');
 
-		$this->expectException(DoesNotExistException::class);
-
-		$this->service->createVehicle('Pool car', 404);
+		try {
+			$this->service->createVehicle('Pool car', 404);
+			self::fail('Expected a service exception');
+		} catch (ServiceException $e) {
+			self::assertSame('The selected building does not exist', $e->getMessage());
+			self::assertSame(Http::STATUS_BAD_REQUEST, $e->getHttpCode());
+		}
 	}
 
 	public function testCreateVehicleRejectsAnEmailUsedByAnotherVehicle(): void {

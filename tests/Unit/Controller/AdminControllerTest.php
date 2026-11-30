@@ -543,7 +543,8 @@ class AdminControllerTest extends TestCase {
 	public function testVehicleFailuresDoNotRefreshCalendar(): void {
 		$this->resourceManager->expects(self::never())->method('update');
 		$args = ['Pool car', 1, 'car@example.com', 'car', 'Example', 'City'];
-		$this->vehicleService->method('createVehicle')->willThrowException(new DoesNotExistException('missing'));
+		$this->vehicleService->method('createVehicle')
+			->willThrowException(new ServiceException('The selected building does not exist', httpCode: Http::STATUS_BAD_REQUEST));
 		$this->vehicleService->method('updateVehicle')->willThrowException(new DoesNotExistException('missing'));
 		$this->vehicleService->method('deleteVehicle')->willThrowException(new DoesNotExistException('missing'));
 		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller->createVehicle(...$args)->getStatus());

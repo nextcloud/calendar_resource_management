@@ -15,6 +15,7 @@ import NcTextField from '@nextcloud/vue/components/NcTextField'
 import EntityDialog from './EntityDialog.vue'
 import { fetchUsers } from '../../services/adminService.ts'
 import { optionId, selectOptions } from '../../utils/entities.ts'
+import { VEHICLE_TYPES } from '../../utils/vehicles.ts'
 
 const open = defineModel<boolean>('open', { required: true })
 const props = defineProps<{
@@ -40,15 +41,7 @@ const users = ref<User[]>([])
 const loadingUsers = ref(false)
 
 const buildingOptions = computed(() => selectOptions(props.buildings))
-const vehicleTypes = [
-	{ id: 'bicycle', label: t('calendar_resource_management', 'Bicycle') },
-	{ id: 'scooter', label: t('calendar_resource_management', 'Scooter') },
-	{ id: 'motorbike', label: t('calendar_resource_management', 'Motorbike') },
-	{ id: 'car', label: t('calendar_resource_management', 'Car') },
-	{ id: 'plane', label: t('calendar_resource_management', 'Plane') },
-	{ id: 'helicopter', label: t('calendar_resource_management', 'Helicopter') },
-	{ id: 'other', label: t('calendar_resource_management', 'Other') },
-]
+const vehicleTypes = VEHICLE_TYPES.map((type) => ({ id: type.id, label: type.label() }))
 const canSubmit = computed(() => name.value.trim() !== ''
 	&& email.value.trim() !== ''
 	&& vehicleMake.value.trim() !== ''
@@ -149,11 +142,13 @@ function submit(): void {
 			required
 			type="email" />
 
+		<!-- TRANSLATORS The manufacturer of a vehicle, e.g. Volkswagen -->
 		<NcTextField
 			v-model="vehicleMake"
 			:label="t('calendar_resource_management', 'Make')"
 			required />
 
+		<!-- TRANSLATORS The product name of a vehicle, e.g. Golf -->
 		<NcTextField
 			v-model="vehicleModel"
 			:label="t('calendar_resource_management', 'Model')"
@@ -182,6 +177,7 @@ function submit(): void {
 			{{ t('calendar_resource_management', 'Electric vehicle') }}
 		</NcCheckboxRadioSwitch>
 
+		<!-- TRANSLATORS The distance a vehicle can travel with a full tank or battery -->
 		<NcTextField
 			v-model="range"
 			:label="t('calendar_resource_management', 'Range')"
