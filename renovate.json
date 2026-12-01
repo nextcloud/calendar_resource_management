@@ -22,7 +22,7 @@
 	"ignoreUnstable": false,
 	"baseBranchPatterns": [
 		"main",
-		"stable1.0",
+		"stable1.1",
 		"stable0.12"
 	],
 	"enabledManagers": [
