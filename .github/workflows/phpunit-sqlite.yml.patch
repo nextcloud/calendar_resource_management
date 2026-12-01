@@ -1,0 +1,14 @@
+--- a/.github/workflows/phpunit-sqlite.yml
++++ b/.github/workflows/phpunit-sqlite.yml
+@@ -69,6 +69,11 @@
+       matrix:
+         php-versions: ${{ fromJson(needs.changes-and-matrix.outputs.php-version) }}
+         server-versions: ${{ fromJson(needs.changes-and-matrix.outputs.server-max) }}
++        include:
++          - php-versions: '8.4'
++            server-versions: 'stable35'
++          - php-versions: '8.3'
++            server-versions: 'stable34'
+ 
+     name: SQLite PHP ${{ matrix.php-versions }} Nextcloud ${{ matrix.server-versions }}
+ 
