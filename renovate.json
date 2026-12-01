@@ -64,6 +64,11 @@
 			]
 		},
 		{
+			"description": "Only propose Composer updates whose PHP requirement is satisfied by the require.php constraint of the respective composer.json",
+			"matchManagers": ["composer"],
+			"constraintsFiltering": "strict"
+		},
+		{
 			"enabled": false,
 			"matchBaseBranches": "/^stable(.)+/"
 		},
