@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2025 Nextcloud GmbH and Nextcloud contributors
+# SPDX-License-Identifier: MIT
+f38dc60cbedf91bfe46d6d954db28185 appstore-build-publish.yml
+0ff0efd6f3f30dba409986cfa0855be3 fixup.yml
+82e70109fb7f75f7675daa08d4fcfb6f lint-eslint.yml
+6c63eedb9f4175449690e032773cc308 lint-info-xml.yml
+4c8f561064a4c5401b533ff1999841c7 lint-php-cs.yml
+4cc11b792c378c4bf40c6027616a8913 lint-php.yml
+df75785affe8b307069ba65b610bbc9f lint-stylelint.yml
+cf8e272546cabbbd1e8c189f3681cfb0 npm-build.yml
+8354963ed4fb8e953c7487887cf8b839 phpunit-sqlite.yml
+6c0a6e9c7ea7e567d30669f96b387e17 pr-feedback.yml
+3e3f2e8c60b239e731d4ebe4508aca65 release-relay.yml
+221cebeb13a95c8091aa717a63990be8 reuse.yml
