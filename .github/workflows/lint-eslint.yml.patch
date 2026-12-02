@@ -1,0 +1,37 @@
+--- a/.github/workflows/lint-eslint.yml
++++ b/.github/workflows/lint-eslint.yml
+@@ -25,26 +25,20 @@
+       pull-requests: read
+ 
+     outputs:
+-      src: ${{ steps.changes.outputs.src}}
++      src: ${{ steps.changes.outputs.frontend }}
+ 
+     steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++          sparse-checkout: .github/changes-filters.yml
++          sparse-checkout-cone-mode: false
++
+       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+         id: changes
+         continue-on-error: true
+         with:
+-          filters: |
+-            src:
+-              - '.github/workflows/**'
+-              - 'src/**'
+-              - 'appinfo/info.xml'
+-              - 'package.json'
+-              - 'package-lock.json'
+-              - 'tsconfig.json'
+-              - '.eslintrc.*'
+-              - '.eslintignore'
+-              - '**.js'
+-              - '**.ts'
+-              - '**.vue'
++          filters: .github/changes-filters.yml
+ 
+   lint:
+     runs-on: ${{ fromJSON(vars.RUNS_ON_UBUNTU_LATEST || '"ubuntu-latest"') }}
