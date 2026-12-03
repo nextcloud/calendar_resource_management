@@ -1,6 +1,54 @@
 --- a/.github/workflows/phpunit-sqlite.yml
 +++ b/.github/workflows/phpunit-sqlite.yml
-@@ -69,6 +69,11 @@
+@@ -25,36 +25,27 @@
+       pull-requests: read
+ 
+     outputs:
+-      src: ${{ steps.changes.outputs.src }}
++      src: ${{ steps.changes.outputs.backend }}
+       php-version: ${{ steps.versions.outputs.php-available-list }}
+       server-max: ${{ steps.versions.outputs.branches-max-list }}
+ 
+     steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++          sparse-checkout: |
++            .github/changes-filters.yml
++            appinfo/info.xml
++          sparse-checkout-cone-mode: false
++
+       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+         id: changes
+         continue-on-error: true
+         with:
+-          filters: |
+-            src:
+-              - '.github/workflows/**'
+-              - 'appinfo/**'
+-              - 'lib/**'
+-              - 'templates/**'
+-              - 'tests/**'
+-              - 'vendor/**'
+-              - 'vendor-bin/**'
+-              - '.php-cs-fixer.dist.php'
+-              - 'composer.json'
+-              - 'composer.lock'
+-
+-      - name: Checkout app
+-        if: steps.changes.outputs.src != 'false'
+-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+-        with:
+-          persist-credentials: false
++          filters: .github/changes-filters.yml
+ 
+       - name: Get version matrix
+-        if: steps.changes.outputs.src != 'false'
++        if: steps.changes.outputs.backend != 'false'
+         id: versions
+         uses: nextcloud-libraries/nextcloud-version-matrix@d96fc6d3fd6cb9fc67f92d72aed808e802a5e65b # v1.3.6
+ 
+@@ -69,6 +60,11 @@
        matrix:
          php-versions: ${{ fromJson(needs.changes-and-matrix.outputs.php-version) }}
          server-versions: ${{ fromJson(needs.changes-and-matrix.outputs.server-max) }}
