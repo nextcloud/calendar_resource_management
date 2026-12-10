@@ -25,10 +25,12 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\Calendar\Resource\IManager as IResourceManager;
 use OCP\Calendar\Room\IManager as IRoomManager;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
+use OCP\Log\Audit\CriticalActionPerformedEvent;
 use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,6 +46,7 @@ class AdminControllerTest extends TestCase {
 	private IUserManager&MockObject $userManager;
 	private LoggerInterface&MockObject $logger;
 	private VehicleService&MockObject $vehicleService;
+	private IEventDispatcher&MockObject $eventDispatcher;
 	private AdminController $controller;
 
 	protected function setUp(): void {
@@ -58,6 +61,7 @@ class AdminControllerTest extends TestCase {
 		$this->resourceManager = $this->createMock(IResourceManager::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
@@ -74,7 +78,19 @@ class AdminControllerTest extends TestCase {
 			$this->userManager,
 			$this->logger,
 			$l10n,
+			$this->eventDispatcher,
 		);
+	}
+
+	private function expectAuditEvent(string $operation, array $parameters): void {
+		$this->eventDispatcher->expects(self::once())
+			->method('dispatchTyped')
+			->willReturnCallback(function (CriticalActionPerformedEvent $event) use ($operation, $parameters): void {
+				self::assertSame($parameters, $event->getParameters());
+				if (method_exists($event, 'getOperation')) {
+					self::assertSame($operation, $event->getOperation());
+				}
+			});
 	}
 
 	public function testGetUsersMapsAccounts(): void {
@@ -177,6 +193,7 @@ class AdminControllerTest extends TestCase {
 			->method('createStory')
 			->with('First floor', 5)
 			->willReturn($story);
+		$this->expectAuditEvent('calendar_resource_management.story.created', ['storyId' => 11, 'buildingId' => 5]);
 
 		$response = $this->controller->createStory('First floor', 5);
 
@@ -272,6 +289,7 @@ class AdminControllerTest extends TestCase {
 			)
 			->willReturn($room);
 		$this->roomManager->expects(self::once())->method('update');
+		$this->expectAuditEvent('calendar_resource_management.room.created', ['roomId' => 9, 'storyId' => 2]);
 
 		$response = $this->controller->createRoom(
 			'Meeting room',
@@ -302,6 +320,7 @@ class AdminControllerTest extends TestCase {
 			->with('Beamer', 1, 'beamer@example.com', 'default')
 			->willReturn($resource);
 		$this->resourceManager->expects(self::once())->method('update');
+		$this->expectAuditEvent('calendar_resource_management.resource.created', ['resourceId' => 4, 'buildingId' => 1]);
 
 		$response = $this->controller->createResource('Beamer', 1, 'beamer@example.com');
 
@@ -313,6 +332,7 @@ class AdminControllerTest extends TestCase {
 		$this->roomService->method('deleteRoom')
 			->willThrowException(new DoesNotExistException('nope'));
 		$this->roomManager->expects(self::never())->method('update');
+		$this->eventDispatcher->expects(self::never())->method('dispatchTyped');
 
 		$response = $this->controller->deleteRoom(404);
 
@@ -323,6 +343,7 @@ class AdminControllerTest extends TestCase {
 	public function testDeleteResourceUpdatesTheBackend(): void {
 		$this->resourceService->expects(self::once())->method('deleteResource')->with(4);
 		$this->resourceManager->expects(self::once())->method('update');
+		$this->expectAuditEvent('calendar_resource_management.resource.deleted', ['resourceId' => 4]);
 
 		$response = $this->controller->deleteResource(4);
 
@@ -587,7 +608,37 @@ class AdminControllerTest extends TestCase {
 		$this->buildingService->expects(self::once())->method('deleteBuilding')->with(3);
 		$this->roomManager->expects(self::once())->method('update');
 		$this->resourceManager->expects(self::once())->method('update');
+		$this->expectAuditEvent('calendar_resource_management.building.deleted', ['buildingId' => 3]);
 		self::assertSame(Http::STATUS_NO_CONTENT, $this->controller->deleteBuilding(3)->getStatus());
+	}
+
+	public function testCreateBuildingLogsAuditEvent(): void {
+		$building = new BuildingModel();
+		$building->setId(3);
+		$this->buildingService->method('createBuilding')->willReturn($building);
+		$this->expectAuditEvent('calendar_resource_management.building.created', ['buildingId' => 3]);
+
+		$response = $this->controller->createBuilding('Headquarters');
+
+		self::assertSame(Http::STATUS_CREATED, $response->getStatus());
+	}
+
+	public function testDeleteStoryLogsAuditEvent(): void {
+		$this->storyService->expects(self::once())->method('deleteStory')->with(11);
+		$this->expectAuditEvent('calendar_resource_management.story.deleted', ['storyId' => 11]);
+
+		$response = $this->controller->deleteStory(11);
+
+		self::assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
+	}
+
+	public function testDeleteRoomLogsAuditEvent(): void {
+		$this->roomService->expects(self::once())->method('deleteRoom')->with(9);
+		$this->expectAuditEvent('calendar_resource_management.room.deleted', ['roomId' => 9]);
+
+		$response = $this->controller->deleteRoom(9);
+
+		self::assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
 	}
 
 	public function testVehicleSerializesMetadataAndNullableNumbers(): void {

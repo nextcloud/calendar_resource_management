@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace OCA\CalendarResourceManagement\Controller;
 
+use OCA\CalendarResourceManagement\AuditLog\Operation;
 use OCA\CalendarResourceManagement\Exception\ServiceException;
 use OCA\CalendarResourceManagement\Service\BuildingService;
 use OCA\CalendarResourceManagement\Service\ResourceService;
@@ -23,6 +24,7 @@ use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Calendar\Resource\IManager as IResourceManager;
 use OCP\Calendar\Room\IManager as IRoomManager;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -47,6 +49,7 @@ class AdminController extends Controller {
 		private IUserManager $userManager,
 		private LoggerInterface $logger,
 		private IL10N $l10n,
+		private IEventDispatcher $eventDispatcher,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -87,6 +90,8 @@ class AdminController extends Controller {
 			return $this->unexpectedError($e);
 		}
 
+		$this->eventDispatcher->dispatchTyped(Operation::BuildingCreated->event('Building %s was created', ['buildingId' => $building->getId()]));
+
 		return new JSONResponse($building, Http::STATUS_CREATED);
 	}
 
@@ -122,6 +127,8 @@ class AdminController extends Controller {
 			return $this->unexpectedError($e);
 		}
 
+		$this->eventDispatcher->dispatchTyped(Operation::BuildingDeleted->event('Building %s was deleted', ['buildingId' => $id]));
+
 		$this->roomManager->update();
 		$this->resourceManager->update();
 
@@ -151,6 +158,8 @@ class AdminController extends Controller {
 		} catch (Throwable $e) {
 			return $this->unexpectedError($e);
 		}
+
+		$this->eventDispatcher->dispatchTyped(Operation::StoryCreated->event('Floor %s was created in building %s', ['storyId' => $story->getId(), 'buildingId' => $buildingId]));
 
 		return new JSONResponse($story, Http::STATUS_CREATED);
 	}
@@ -191,6 +200,8 @@ class AdminController extends Controller {
 		} catch (Throwable $e) {
 			return $this->unexpectedError($e);
 		}
+
+		$this->eventDispatcher->dispatchTyped(Operation::StoryDeleted->event('Floor %s was deleted', ['storyId' => $id]));
 
 		return new JSONResponse([], Http::STATUS_NO_CONTENT);
 	}
@@ -249,6 +260,8 @@ class AdminController extends Controller {
 		} catch (Throwable $e) {
 			return $this->unexpectedError($e);
 		}
+
+		$this->eventDispatcher->dispatchTyped(Operation::RoomCreated->event('Room %s was created on floor %s', ['roomId' => $room->getId(), 'storyId' => $storyId]));
 
 		$this->roomManager->update();
 
@@ -324,6 +337,8 @@ class AdminController extends Controller {
 			return $this->unexpectedError($e);
 		}
 
+		$this->eventDispatcher->dispatchTyped(Operation::RoomDeleted->event('Room %s was deleted', ['roomId' => $id]));
+
 		$this->roomManager->update();
 
 		return new JSONResponse([], Http::STATUS_NO_CONTENT);
@@ -355,6 +370,8 @@ class AdminController extends Controller {
 		} catch (Throwable $e) {
 			return $this->unexpectedError($e);
 		}
+
+		$this->eventDispatcher->dispatchTyped(Operation::ResourceCreated->event('Resource %s was created in building %s', ['resourceId' => $resource->getId(), 'buildingId' => $buildingId]));
 
 		$this->resourceManager->update();
 
@@ -399,6 +416,8 @@ class AdminController extends Controller {
 		} catch (Throwable $e) {
 			return $this->unexpectedError($e);
 		}
+
+		$this->eventDispatcher->dispatchTyped(Operation::ResourceDeleted->event('Resource %s was deleted', ['resourceId' => $id]));
 
 		$this->resourceManager->update();
 

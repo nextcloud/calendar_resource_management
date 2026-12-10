@@ -79,3 +79,18 @@ The following tables store the entities managed by this app. They are implementa
 | General resources | `calresources_resources` | `calendar-resource:resource:create` |
 | Vehicles | `calresources_vehicles` | `calendar-resource:vehicle:create` |
 | Group restrictions | `calresources_restricts` | `calendar-resource:restriction:create` |
+
+## Audit log
+
+When the `admin_audit` app is enabled, changes made in the administration settings are written to the audit log:
+
+| Operation | Logged when |
+|---|---|
+| `calendar_resource_management.building.created` | A building is created |
+| `calendar_resource_management.building.deleted` | A building is deleted |
+| `calendar_resource_management.story.created` | A floor is created |
+| `calendar_resource_management.story.deleted` | A floor is deleted |
+| `calendar_resource_management.room.created` | A room is created |
+| `calendar_resource_management.room.deleted` | A room is deleted |
+| `calendar_resource_management.resource.created` | A general resource is created |
+| `calendar_resource_management.resource.deleted` | A general resource is deleted |
