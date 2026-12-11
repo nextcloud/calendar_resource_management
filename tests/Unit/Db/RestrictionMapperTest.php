@@ -11,20 +11,28 @@ namespace OCA\CalendarResourceManagement\Tests\Unit\Db;
 use OCA\CalendarResourceManagement\Db\RestrictionMapper;
 use OCA\CalendarResourceManagement\Db\RestrictionModel;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IDBConnection;
+use OCP\Server;
+use PHPUnit\Framework\Attributes\Group;
 use Test\TestCase;
 
+#[Group('DB')]
 class RestrictionMapperTest extends TestCase {
+	private IDBConnection $db;
+
 	/** @var RestrictionMapper */
 	private $mapper;
 
 	protected function setUp(): void {
 		parent::setUp();
 
+		$this->db = Server::get(IDBConnection::class);
+
 		// make sure that DB is empty
-		$qb = self::$realDatabase->getQueryBuilder();
+		$qb = $this->db->getQueryBuilder();
 		$qb->delete('calresources_restricts')->executeStatement();
 
-		$this->mapper = new RestrictionMapper(self::$realDatabase);
+		$this->mapper = new RestrictionMapper($this->db);
 
 		$restrictions = $this->getSampleRestrictions();
 		array_map(function ($restriction): void {

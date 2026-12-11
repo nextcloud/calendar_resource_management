@@ -17,9 +17,15 @@ use OCA\CalendarResourceManagement\Db\RoomMapper;
 use OCA\CalendarResourceManagement\Db\RoomModel;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IDBConnection;
+use OCP\Server;
+use PHPUnit\Framework\Attributes\Group;
 use Test\TestCase;
 
+#[Group('DB')]
 class RoomMapperTest extends TestCase {
+	private IDBConnection $db;
+
 	/** @var RoomMapper */
 	private $mapper;
 
@@ -30,14 +36,16 @@ class RoomMapperTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
+		$this->db = Server::get(IDBConnection::class);
+
 		// make sure that DB is empty
-		$qb = self::$realDatabase->getQueryBuilder();
+		$qb = $this->db->getQueryBuilder();
 		$qb->delete('calresources_rooms')->executeStatement();
 		$qb->delete('calresources_restricts')->executeStatement();
 		$qb->delete('calresources_stories')->executeStatement();
 		$qb->delete('calresources_buildings')->executeStatement();
 
-		$this->buildingMapper = new BuildingMapper(self::$realDatabase);
+		$this->buildingMapper = new BuildingMapper($this->db);
 		$buildings = $this->getSampleBuildings();
 		array_map(function ($building): void {
 			$this->buildingMapper->insert($building);
@@ -47,8 +55,8 @@ class RoomMapperTest extends TestCase {
 		$this->insertStory(4, 2, 'Story 4');
 		$this->insertStory(99, 2, 'Story 99');
 
-		$this->mapper = new RoomMapper(self::$realDatabase);
-		$this->restrictionMapper = new RestrictionMapper(self::$realDatabase);
+		$this->mapper = new RoomMapper($this->db);
+		$this->restrictionMapper = new RestrictionMapper($this->db);
 
 		$rooms = $this->getSampleRooms();
 		array_map(function ($room): void {
@@ -197,7 +205,7 @@ class RoomMapperTest extends TestCase {
 	}
 
 	private function insertStory(int $id, int $buildingId, string $displayName): void {
-		$qb = self::$realDatabase->getQueryBuilder();
+		$qb = $this->db->getQueryBuilder();
 		$qb->insert('calresources_stories')
 			->values([
 				'id' => $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT),

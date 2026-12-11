@@ -13,9 +13,15 @@ use OCA\CalendarResourceManagement\Db\BuildingModel;
 use OCA\CalendarResourceManagement\Db\StoryMapper;
 use OCA\CalendarResourceManagement\Db\StoryModel;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IDBConnection;
+use OCP\Server;
+use PHPUnit\Framework\Attributes\Group;
 use Test\TestCase;
 
+#[Group('DB')]
 class StoryMapperTest extends TestCase {
+	private IDBConnection $db;
+
 	/** @var StoryMapper */
 	private $mapper;
 
@@ -24,16 +30,18 @@ class StoryMapperTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
+		$this->db = Server::get(IDBConnection::class);
+
 		// make sure that DB is empty
-		$qb = self::$realDatabase->getQueryBuilder();
+		$qb = $this->db->getQueryBuilder();
 		$qb->delete('calresources_rooms')->executeStatement();
 		$qb->delete('calresources_stories')->executeStatement();
 		$qb->delete('calresources_resources')->executeStatement();
 		$qb->delete('calresources_vehicles')->executeStatement();
 		$qb->delete('calresources_buildings')->executeStatement();
 
-		$this->buildingMapper = new BuildingMapper(self::$realDatabase);
-		$this->mapper = new StoryMapper(self::$realDatabase);
+		$this->buildingMapper = new BuildingMapper($this->db);
+		$this->mapper = new StoryMapper($this->db);
 
 		$buildings = $this->getSampleBuildings();
 		array_map(function ($building): void {

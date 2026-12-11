@@ -11,20 +11,28 @@ namespace OCA\CalendarResourceManagement\Tests\Unit\Db;
 use OCA\CalendarResourceManagement\Db\BuildingMapper;
 use OCA\CalendarResourceManagement\Db\BuildingModel;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IDBConnection;
+use OCP\Server;
+use PHPUnit\Framework\Attributes\Group;
 use Test\TestCase;
 
+#[Group('DB')]
 class BuildingMapperTest extends TestCase {
+	private IDBConnection $db;
+
 	/** @var BuildingMapper */
 	private $mapper;
 
 	protected function setUp(): void {
 		parent::setUp();
 
+		$this->db = Server::get(IDBConnection::class);
+
 		// make sure that DB is empty
-		$qb = self::$realDatabase->getQueryBuilder();
+		$qb = $this->db->getQueryBuilder();
 		$qb->delete('calresources_buildings')->executeStatement();
 
-		$this->mapper = new BuildingMapper(self::$realDatabase);
+		$this->mapper = new BuildingMapper($this->db);
 
 		$buildings = $this->getSampleBuildings();
 		array_map(function ($building): void {
