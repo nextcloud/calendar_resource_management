@@ -189,7 +189,7 @@ function submit(): void {
 			:inputLabel="t('calendar_resource_management', 'Building')"
 			:modelValue="building"
 			:options="buildingOptions"
-			:placeholder="t('calendar_resource_management', 'Please select a building')"
+			:placeholder="t('calendar_resource_management', 'Select a building')"
 			@update:modelValue="selectBuilding" />
 
 		<NcSelect
@@ -197,7 +197,7 @@ function submit(): void {
 			:disabled="storyOptions.length === 0"
 			:inputLabel="t('calendar_resource_management', 'Floor')"
 			:options="storyOptions"
-			:placeholder="t('calendar_resource_management', 'Please select a building first')" />
+			:placeholder="t('calendar_resource_management', 'Select a building first')" />
 
 		<fieldset class="crm-equipment">
 			<legend>{{ t('calendar_resource_management', 'Equipment') }}</legend>

@@ -177,12 +177,12 @@ class AdminControllerTest extends TestCase {
 
 	public function testCreateStoryReportsUnknownBuilding(): void {
 		$this->storyService->method('createStory')
-			->willThrowException(new ServiceException('The selected building does not exist', httpCode: Http::STATUS_BAD_REQUEST));
+			->willThrowException(new ServiceException('Selected building does not exist', httpCode: Http::STATUS_BAD_REQUEST));
 
 		$response = $this->controller->createStory('First floor', 404);
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		self::assertSame(['error' => 'The selected building does not exist'], $response->getData());
+		self::assertSame(['error' => 'Selected building does not exist'], $response->getData());
 	}
 
 	public function testCreateStoryReturnsCreatedEntity(): void {
@@ -213,13 +213,13 @@ class AdminControllerTest extends TestCase {
 
 	public function testCreateRoomReportsUnknownStory(): void {
 		$this->roomService->method('createRoom')
-			->willThrowException(new ServiceException('The selected floor does not exist', httpCode: Http::STATUS_BAD_REQUEST));
+			->willThrowException(new ServiceException('Selected floor does not exist', httpCode: Http::STATUS_BAD_REQUEST));
 		$this->roomManager->expects(self::never())->method('update');
 
 		$response = $this->controller->createRoom('Meeting room', 404, 'room@example.com');
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		self::assertSame(['error' => 'The selected floor does not exist'], $response->getData());
+		self::assertSame(['error' => 'Selected floor does not exist'], $response->getData());
 	}
 
 	public function testCreateRoomRejectsMissingEmail(): void {
@@ -337,7 +337,7 @@ class AdminControllerTest extends TestCase {
 		$response = $this->controller->deleteRoom(404);
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		self::assertSame(['error' => 'The room does not exist'], $response->getData());
+		self::assertSame(['error' => 'Room does not exist'], $response->getData());
 	}
 
 	public function testDeleteResourceUpdatesTheBackend(): void {
@@ -381,7 +381,7 @@ class AdminControllerTest extends TestCase {
 		$response = $this->controller->updateBuilding(404, 'Headquarters');
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		self::assertSame(['error' => 'The building does not exist'], $response->getData());
+		self::assertSame(['error' => 'Building does not exist'], $response->getData());
 	}
 
 	public function testUpdateBuildingReturnsTheEntityAndUpdatesTheRoomBackend(): void {
@@ -416,18 +416,18 @@ class AdminControllerTest extends TestCase {
 		$response = $this->controller->updateStory(404, 'First floor', 5);
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		self::assertSame(['error' => 'The floor does not exist'], $response->getData());
+		self::assertSame(['error' => 'Floor does not exist'], $response->getData());
 	}
 
 	public function testUpdateStoryReportsUnknownBuilding(): void {
 		$this->storyService->method('updateStory')
-			->willThrowException(new ServiceException('The selected building does not exist', httpCode: Http::STATUS_BAD_REQUEST));
+			->willThrowException(new ServiceException('Selected building does not exist', httpCode: Http::STATUS_BAD_REQUEST));
 		$this->roomManager->expects(self::never())->method('update');
 
 		$response = $this->controller->updateStory(11, 'First floor', 404);
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		self::assertSame(['error' => 'The selected building does not exist'], $response->getData());
+		self::assertSame(['error' => 'Selected building does not exist'], $response->getData());
 	}
 
 	public function testUpdateStoryReturnsTheEntityAndUpdatesTheRoomBackend(): void {
@@ -462,7 +462,7 @@ class AdminControllerTest extends TestCase {
 		$response = $this->controller->updateRoom(404, 'Meeting room', 2, 'room@example.com');
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		self::assertSame(['error' => 'The room does not exist'], $response->getData());
+		self::assertSame(['error' => 'Room does not exist'], $response->getData());
 	}
 
 	public function testUpdateRoomReportsADuplicateEmail(): void {
@@ -508,7 +508,7 @@ class AdminControllerTest extends TestCase {
 		$response = $this->controller->updateResource(404, 'Beamer', 1, 'beamer@example.com');
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		self::assertSame(['error' => 'The resource does not exist'], $response->getData());
+		self::assertSame(['error' => 'Resource does not exist'], $response->getData());
 	}
 
 	public function testUpdateResourceReturnsTheEntityAndUpdatesTheBackend(): void {
@@ -565,7 +565,7 @@ class AdminControllerTest extends TestCase {
 		$this->resourceManager->expects(self::never())->method('update');
 		$args = ['Pool car', 1, 'car@example.com', 'car', 'Example', 'City'];
 		$this->vehicleService->method('createVehicle')
-			->willThrowException(new ServiceException('The selected building does not exist', httpCode: Http::STATUS_BAD_REQUEST));
+			->willThrowException(new ServiceException('Selected building does not exist', httpCode: Http::STATUS_BAD_REQUEST));
 		$this->vehicleService->method('updateVehicle')->willThrowException(new DoesNotExistException('missing'));
 		$this->vehicleService->method('deleteVehicle')->willThrowException(new DoesNotExistException('missing'));
 		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller->createVehicle(...$args)->getStatus());

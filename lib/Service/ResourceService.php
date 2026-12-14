@@ -112,7 +112,7 @@ class ResourceService {
 		try {
 			$this->buildingMapper->find($buildingId);
 		} catch (DoesNotExistException $e) {
-			throw new ServiceException($this->l10n->t('The selected building does not exist'), previous: $e, httpCode: Http::STATUS_BAD_REQUEST);
+			throw new ServiceException($this->l10n->t('Selected building does not exist'), previous: $e, httpCode: Http::STATUS_BAD_REQUEST);
 		}
 	}
 }
