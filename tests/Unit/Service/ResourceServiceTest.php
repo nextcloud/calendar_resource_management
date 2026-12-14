@@ -58,7 +58,7 @@ class ResourceServiceTest extends TestCase {
 			$this->service->createResource('Beamer', 404);
 			self::fail('Expected a service exception');
 		} catch (ServiceException $e) {
-			self::assertSame('The selected building does not exist', $e->getMessage());
+			self::assertSame('Selected building does not exist', $e->getMessage());
 			self::assertSame(Http::STATUS_BAD_REQUEST, $e->getHttpCode());
 		}
 	}
@@ -111,7 +111,7 @@ class ResourceServiceTest extends TestCase {
 			$this->service->updateResource(4, 'Beamer', 404);
 			self::fail('Expected a service exception');
 		} catch (ServiceException $e) {
-			self::assertSame('The selected building does not exist', $e->getMessage());
+			self::assertSame('Selected building does not exist', $e->getMessage());
 			self::assertSame(Http::STATUS_BAD_REQUEST, $e->getHttpCode());
 		}
 	}

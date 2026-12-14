@@ -8,7 +8,7 @@
 	<id>calendar_resource_management</id>
 	<name>Calendar Resource Management</name>
 	<summary>Manage shared resources and find available meeting rooms in Calendar</summary>
-	<description><![CDATA[Manage shared resources—including buildings, floors, meeting rooms, general resources, and vehicles—for use with Nextcloud Calendar. Find available rooms for selected time slots and choose an appropriate location when booking events.]]></description>
+	<description><![CDATA[Manage shared resources — including buildings, floors, meeting rooms, general resources, and vehicles — for use with Nextcloud Calendar. Find available rooms for selected time slots and choose an appropriate location when booking events.]]></description>
 	<version>1.1.0</version>
 	<licence>agpl</licence>
 	<author>Hamza Mahjoubi</author>

@@ -163,7 +163,7 @@ function submit(): void {
 			v-model="building"
 			:inputLabel="t('calendar_resource_management', 'Building')"
 			:options="buildingOptions"
-			:placeholder="t('calendar_resource_management', 'Please select a building')" />
+			:placeholder="t('calendar_resource_management', 'Select a building')" />
 
 		<NcSelectUsers
 			v-model="contactPerson"
