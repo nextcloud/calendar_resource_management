@@ -161,7 +161,7 @@ class RoomService {
 		try {
 			$this->storyMapper->find($storyId);
 		} catch (DoesNotExistException $e) {
-			throw new ServiceException($this->l10n->t('The selected floor does not exist'), previous: $e, httpCode: Http::STATUS_BAD_REQUEST);
+			throw new ServiceException($this->l10n->t('Selected floor does not exist'), previous: $e, httpCode: Http::STATUS_BAD_REQUEST);
 		}
 	}
 }
