@@ -16,8 +16,12 @@ use OCA\CalendarResourceManagement\Db\ResourceModel;
 use OCA\CalendarResourceManagement\Db\RestrictionMapper;
 use OCA\CalendarResourceManagement\Db\RestrictionModel;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IDBConnection;
+use OCP\Server;
+use PHPUnit\Framework\Attributes\Group;
 use Test\TestCase;
 
+#[Group('DB')]
 class ResourceMapperTest extends TestCase {
 	/** @var ResourceMapper */
 	private $mapper;
@@ -29,15 +33,17 @@ class ResourceMapperTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
+		$db = Server::get(IDBConnection::class);
+
 		// make sure that DB is empty
-		$qb = self::$realDatabase->getQueryBuilder();
+		$qb = $db->getQueryBuilder();
 		$qb->delete('calresources_resources')->executeStatement();
 		$qb->delete('calresources_restricts')->executeStatement();
 		$qb->delete('calresources_buildings')->executeStatement();
 
-		$this->buildingMapper = new BuildingMapper(self::$realDatabase);
-		$this->mapper = new ResourceMapper(self::$realDatabase);
-		$this->restrictionMapper = new RestrictionMapper(self::$realDatabase);
+		$this->buildingMapper = new BuildingMapper($db);
+		$this->mapper = new ResourceMapper($db);
+		$this->restrictionMapper = new RestrictionMapper($db);
 
 		$buildings = $this->getSampleBuildings();
 		array_map(function ($building): void {

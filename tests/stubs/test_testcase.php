@@ -12,10 +12,8 @@ use OC\Files\Cache\Storage;
 use OC\Files\Filesystem;
 use OC\Files\View;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IDBConnection;
 
 abstract class TestCase extends \PHPUnit\Framework\TestCase {
-	protected static ?IDBConnection $realDatabase = null;
 	protected array $services = [];
 
 	protected function onNotSuccessfulTest(\Throwable $t): never {
