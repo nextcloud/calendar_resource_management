@@ -100,7 +100,7 @@ class AdminController extends Controller {
 		try {
 			$building = $this->buildingService->updateBuilding($id, $name, $address);
 		} catch (DoesNotExistException) {
-			return $this->error($this->l10n->t('The building does not exist'), Http::STATUS_NOT_FOUND);
+			return $this->error($this->l10n->t('Building does not exist'), Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
 			return $this->unexpectedError($e);
 		}
@@ -117,7 +117,7 @@ class AdminController extends Controller {
 		try {
 			$this->buildingService->deleteBuilding($id);
 		} catch (DoesNotExistException) {
-			return $this->error($this->l10n->t('The building does not exist'), Http::STATUS_NOT_FOUND);
+			return $this->error($this->l10n->t('Building does not exist'), Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
 			return $this->unexpectedError($e);
 		}
@@ -168,7 +168,7 @@ class AdminController extends Controller {
 		try {
 			$story = $this->storyService->updateStory($id, $name, $buildingId);
 		} catch (DoesNotExistException) {
-			return $this->error($this->l10n->t('The floor does not exist'), Http::STATUS_NOT_FOUND);
+			return $this->error($this->l10n->t('Floor does not exist'), Http::STATUS_NOT_FOUND);
 		} catch (ServiceException $e) {
 			return $this->serviceError($e);
 		} catch (Throwable $e) {
@@ -187,7 +187,7 @@ class AdminController extends Controller {
 		try {
 			$this->storyService->deleteStory($id);
 		} catch (DoesNotExistException) {
-			return $this->error($this->l10n->t('The floor does not exist'), Http::STATUS_NOT_FOUND);
+			return $this->error($this->l10n->t('Floor does not exist'), Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
 			return $this->unexpectedError($e);
 		}
@@ -301,7 +301,7 @@ class AdminController extends Controller {
 				$wheelchairAccessible,
 			);
 		} catch (DoesNotExistException) {
-			return $this->error($this->l10n->t('The room does not exist'), Http::STATUS_NOT_FOUND);
+			return $this->error($this->l10n->t('Room does not exist'), Http::STATUS_NOT_FOUND);
 		} catch (ServiceException $e) {
 			return $this->serviceError($e);
 		} catch (Throwable $e) {
@@ -319,7 +319,7 @@ class AdminController extends Controller {
 		try {
 			$this->roomService->deleteRoom($id);
 		} catch (DoesNotExistException) {
-			return $this->error($this->l10n->t('The room does not exist'), Http::STATUS_NOT_FOUND);
+			return $this->error($this->l10n->t('Room does not exist'), Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
 			return $this->unexpectedError($e);
 		}
@@ -377,7 +377,7 @@ class AdminController extends Controller {
 		try {
 			$resource = $this->resourceService->updateResource($id, $name, $buildingId, $email, $resourceType);
 		} catch (DoesNotExistException) {
-			return $this->error($this->l10n->t('The resource does not exist'), Http::STATUS_NOT_FOUND);
+			return $this->error($this->l10n->t('Resource does not exist'), Http::STATUS_NOT_FOUND);
 		} catch (ServiceException $e) {
 			return $this->serviceError($e);
 		} catch (Throwable $e) {
@@ -395,7 +395,7 @@ class AdminController extends Controller {
 		try {
 			$this->resourceService->deleteResource($id);
 		} catch (DoesNotExistException) {
-			return $this->error($this->l10n->t('The resource does not exist'), Http::STATUS_NOT_FOUND);
+			return $this->error($this->l10n->t('Resource does not exist'), Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
 			return $this->unexpectedError($e);
 		}
@@ -443,7 +443,7 @@ class AdminController extends Controller {
 		try {
 			$vehicle = $this->vehicleService->updateVehicle($id, $name, $buildingId, $email, $vehicleType, $vehicleMake, $vehicleModel, $contactPersonUserId, $isElectric, $range, $seatingCapacity);
 		} catch (DoesNotExistException) {
-			return $this->error($this->l10n->t('The vehicle does not exist'), Http::STATUS_NOT_FOUND);
+			return $this->error($this->l10n->t('Vehicle does not exist'), Http::STATUS_NOT_FOUND);
 		} catch (ServiceException $e) {
 			return $this->serviceError($e);
 		} catch (Throwable $e) {
@@ -461,7 +461,7 @@ class AdminController extends Controller {
 		try {
 			$this->vehicleService->deleteVehicle($id);
 		} catch (DoesNotExistException) {
-			return $this->error($this->l10n->t('The vehicle does not exist'), Http::STATUS_NOT_FOUND);
+			return $this->error($this->l10n->t('Vehicle does not exist'), Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
 			return $this->unexpectedError($e);
 		}
@@ -491,13 +491,13 @@ class AdminController extends Controller {
 		}
 		if ($range !== null && ($range < 0 || $range > self::MAX_DB_INTEGER)) {
 			// TRANSLATORS The distance a vehicle can travel with a full tank or battery
-			return $this->error($this->l10n->t('The range must be between %1$s and %2$s', [0, self::MAX_DB_INTEGER]), Http::STATUS_BAD_REQUEST);
+			return $this->error($this->l10n->t('Range must be between %1$s and %2$s', [0, self::MAX_DB_INTEGER]), Http::STATUS_BAD_REQUEST);
 		}
 		if ($seatingCapacity !== null && ($seatingCapacity < 0 || $seatingCapacity > self::MAX_DB_INTEGER)) {
-			return $this->error($this->l10n->t('The seating capacity must be between %1$s and %2$s', [0, self::MAX_DB_INTEGER]), Http::STATUS_BAD_REQUEST);
+			return $this->error($this->l10n->t('Seating capacity must be between %1$s and %2$s', [0, self::MAX_DB_INTEGER]), Http::STATUS_BAD_REQUEST);
 		}
 		if ($contactPersonUserId !== '' && !$this->userManager->userExists($contactPersonUserId)) {
-			return $this->error($this->l10n->t('The selected contact person does not exist'), Http::STATUS_BAD_REQUEST);
+			return $this->error($this->l10n->t('Selected contact person does not exist'), Http::STATUS_BAD_REQUEST);
 		}
 
 		return null;

@@ -336,7 +336,7 @@ async function updateBuilding(id: number, building: NewBuilding): Promise<void> 
  */
 function confirmDeleteBuilding(id: number): void {
 	pendingDelete.value = {
-		message: t('calendar_resource_management', 'Do you really want to delete this building?'),
+		message: t('calendar_resource_management', 'Do you want to delete this building?'),
 		action: async () => {
 			const deleted = await request(
 				() => api.deleteBuilding(id),
@@ -385,7 +385,7 @@ async function updateStory(id: number, story: NewStory): Promise<void> {
  */
 function confirmDeleteStory(id: number): void {
 	pendingDelete.value = {
-		message: t('calendar_resource_management', 'Do you really want to delete this floor?'),
+		message: t('calendar_resource_management', 'Do you want to delete this floor?'),
 		action: async () => {
 			const deleted = await request(
 				() => api.deleteStory(id),
@@ -431,7 +431,7 @@ async function updateRoom(id: number, room: NewRoom): Promise<void> {
  */
 function confirmDeleteRoom(id: number): void {
 	pendingDelete.value = {
-		message: t('calendar_resource_management', 'Do you really want to delete this room?'),
+		message: t('calendar_resource_management', 'Do you want to delete this room?'),
 		action: async () => {
 			const deleted = await request(
 				() => api.deleteRoom(id),
@@ -474,7 +474,7 @@ async function updateResource(id: number, resource: NewResource): Promise<void> 
  */
 function confirmDeleteResource(id: number): void {
 	pendingDelete.value = {
-		message: t('calendar_resource_management', 'Do you really want to delete this resource?'),
+		message: t('calendar_resource_management', 'Do you want to delete this resource?'),
 		action: async () => {
 			const deleted = await request(
 				() => api.deleteResource(id),
@@ -517,7 +517,7 @@ async function updateVehicle(id: number, vehicle: NewVehicle): Promise<void> {
  */
 function confirmDeleteVehicle(id: number): void {
 	pendingDelete.value = {
-		message: t('calendar_resource_management', 'Do you really want to delete this vehicle?'),
+		message: t('calendar_resource_management', 'Do you want to delete this vehicle?'),
 		action: async () => {
 			const deleted = await request(
 				() => api.deleteVehicle(id),

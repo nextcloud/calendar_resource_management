@@ -58,7 +58,7 @@ class RoomServiceTest extends TestCase {
 			$this->service->createRoom('Meeting room', 404);
 			self::fail('Expected a service exception');
 		} catch (ServiceException $e) {
-			self::assertSame('The selected floor does not exist', $e->getMessage());
+			self::assertSame('Selected floor does not exist', $e->getMessage());
 			self::assertSame(Http::STATUS_BAD_REQUEST, $e->getHttpCode());
 		}
 	}
@@ -146,7 +146,7 @@ class RoomServiceTest extends TestCase {
 			$this->service->updateRoom(9, 'Meeting room', 404);
 			self::fail('Expected a service exception');
 		} catch (ServiceException $e) {
-			self::assertSame('The selected floor does not exist', $e->getMessage());
+			self::assertSame('Selected floor does not exist', $e->getMessage());
 			self::assertSame(Http::STATUS_BAD_REQUEST, $e->getHttpCode());
 		}
 	}
