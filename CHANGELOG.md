@@ -1,22 +1,9 @@
-## [1.1.1](https://github.com/nextcloud/calendar_resource_management/compare/v1.1.0...v1.1.1) (2026-12-22)
-
-
-### Bug Fixes
-
-* **l10n:** apply translation review to source strings ([f088ad1](https://github.com/nextcloud/calendar_resource_management/commit/f088ad125f5eb909c875a225661d1c924875e1b1))
-
-
-### Features
-
-* **l10n:** add French translations ([6a3b362](https://github.com/nextcloud/calendar_resource_management/commit/6a3b36269deb8355f2493f57934ee14ec0b01d7a))
-
 # [1.1.0](https://github.com/nextcloud/calendar_resource_management/compare/v1.0.0-rc.1...v1.1.0) (2026-11-30)
 
 
 ### Bug Fixes
 
 * **l10n:** Make the app translatable ([c943d17](https://github.com/nextcloud/calendar_resource_management/commit/c943d174842bc4cfae319e587dbd77a58d620f64))
-* **l10n:** Translate the vehicle management ([51b4ed4](https://github.com/nextcloud/calendar_resource_management/commit/51b4ed407f0e0aab1db30eaacacac787f0418bf5))
 
 
 ### Features
