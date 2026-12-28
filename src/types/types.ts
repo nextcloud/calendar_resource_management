@@ -92,6 +92,7 @@ export interface NewResource {
 	email: string
 	resourceType: string
 	buildingId: number | null
+	contactPersonUserId: string
 }
 
 export interface Vehicle extends Resource {
@@ -114,4 +115,14 @@ export interface NewVehicle {
 	isElectric: boolean
 	range: number | null
 	seatingCapacity: number | null
+}
+
+export interface GroupOption {
+	id: string
+	label: string
+}
+
+export interface RestrictionState {
+	restricted: boolean
+	groupIds: string[]
 }

@@ -48,7 +48,7 @@ class ResourceService {
 	 * @throws ServiceException If the building does not exist.
 	 * @throws EmailAlreadyUsedException If another resource already uses the email address.
 	 */
-	public function createResource(string $name, int $buildingId, string $email = '', string $resourceType = 'default'): ResourceModel {
+	public function createResource(string $name, int $buildingId, string $email = '', string $resourceType = 'default', string $contactPersonUserId = ''): ResourceModel {
 		// A resource without an existing building cannot be resolved by the calendar backend
 		$this->assertBuildingExists($buildingId);
 
@@ -65,6 +65,7 @@ class ResourceService {
 		$resource->setEmail($email);
 		$resource->setResourceType($resourceType);
 		$resource->setBuildingId($buildingId);
+		$resource->setContactPersonUserId($contactPersonUserId !== '' ? $contactPersonUserId : null);
 		return $this->resourceMapper->insert($resource);
 	}
 
@@ -75,7 +76,7 @@ class ResourceService {
 	 * @throws ServiceException If the building does not exist.
 	 * @throws EmailAlreadyUsedException If another resource already uses the email address.
 	 */
-	public function updateResource(int $id, string $name, int $buildingId, string $email = '', string $resourceType = 'default'): ResourceModel {
+	public function updateResource(int $id, string $name, int $buildingId, string $email = '', string $resourceType = 'default', string $contactPersonUserId = ''): ResourceModel {
 		$resource = $this->resourceMapper->find($id);
 		$this->assertBuildingExists($buildingId);
 
@@ -92,6 +93,7 @@ class ResourceService {
 		$resource->setEmail($email);
 		$resource->setResourceType($resourceType);
 		$resource->setBuildingId($buildingId);
+		$resource->setContactPersonUserId($contactPersonUserId !== '' ? $contactPersonUserId : null);
 		return $this->resourceMapper->update($resource);
 	}
 

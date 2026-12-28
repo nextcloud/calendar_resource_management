@@ -54,3 +54,18 @@ export const VEHICLE_TYPES: Array<{
 export function vehicleTypeLabel(id: string): string {
 	return VEHICLE_TYPES.find((type) => type.id === id)?.label() ?? id
 }
+
+/**
+ * Types offered in the vehicle dialog: the predefined ones, followed by the
+ * custom ones that existing vehicles already use.
+ *
+ * @param usedTypes Types of the existing vehicles
+ * @return Options with the stored value as `id` and the displayed name as `label`
+ */
+export function vehicleTypeOptions(usedTypes: string[]): Array<{ id: string, label: string }> {
+	const predefined = VEHICLE_TYPES.map((type) => type.id)
+	const custom = [...new Set(usedTypes)]
+		.filter((type) => type !== '' && !predefined.includes(type))
+		.sort((a, b) => a.localeCompare(b))
+	return [...predefined, ...custom].map((id) => ({ id, label: vehicleTypeLabel(id) }))
+}

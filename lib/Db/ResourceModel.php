@@ -29,7 +29,7 @@ use OCP\AppFramework\Db\Entity;
  * @method string getResourceType()
  * @method void setResourceType(string $resourceType)
  * @method string getContactPersonUserId()
- * @method void setContactPersonUserId(string $contactPersonUserId)
+ * @method void setContactPersonUserId(?string $contactPersonUserId)
  * @method void setRestricted(bool $restricted)
  */
 class ResourceModel extends Entity implements JsonSerializable {

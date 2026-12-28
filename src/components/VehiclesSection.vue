@@ -122,6 +122,7 @@ function submit(vehicle: NewVehicle): void {
 			:buildings="buildings"
 			:loading="loading"
 			:vehicle="editing"
+			:vehicles="vehicles"
 			@submit="submit" />
 	</NcSettingsSection>
 </template>

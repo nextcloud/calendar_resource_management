@@ -14,12 +14,13 @@ import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import BuildingsSection from './components/BuildingsSection.vue'
 import ResourcesSection from './components/ResourcesSection.vue'
+import RestrictionsSection from './components/RestrictionsSection.vue'
 import RoomsSection from './components/RoomsSection.vue'
 import StoriesSection from './components/StoriesSection.vue'
 import VehiclesSection from './components/VehiclesSection.vue'
 import * as api from './services/adminService.ts'
 
-type TabId = 'buildings' | 'stories' | 'rooms' | 'resources' | 'vehicles'
+type TabId = 'buildings' | 'stories' | 'rooms' | 'resources' | 'vehicles' | 'restrictions'
 
 interface PendingDelete {
 	message: string
@@ -55,6 +56,7 @@ const tabs: { id: TabId, label: string }[] = [
 	{ id: 'rooms', label: t('calendar_resource_management', 'Rooms') },
 	{ id: 'resources', label: t('calendar_resource_management', 'Resources') },
 	{ id: 'vehicles', label: t('calendar_resource_management', 'Vehicles') },
+	{ id: 'restrictions', label: t('calendar_resource_management', 'Restrictions') },
 ]
 
 const activeTab = ref<TabId>('buildings')
@@ -669,6 +671,14 @@ function onDeleteDialogToggle(open: boolean): void {
 				@create="createVehicle"
 				@update="updateVehicle"
 				@delete="confirmDeleteVehicle" />
+		</div>
+
+		<div
+			v-show="activeTab === 'restrictions'"
+			id="crm-panel-restrictions"
+			aria-labelledby="crm-tab-restrictions"
+			role="tabpanel">
+			<RestrictionsSection :resources="resources" :rooms="rooms" :vehicles="vehicles" />
 		</div>
 
 		<NcDialog

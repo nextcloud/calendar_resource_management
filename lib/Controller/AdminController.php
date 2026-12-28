@@ -9,6 +9,9 @@ declare(strict_types=1);
 namespace OCA\CalendarResourceManagement\Controller;
 
 use OCA\CalendarResourceManagement\AuditLog\Operation;
+use OCA\CalendarResourceManagement\Db\AMapper;
+use OCA\CalendarResourceManagement\Db\RestrictionMapper;
+use OCA\CalendarResourceManagement\Db\RestrictionModel;
 use OCA\CalendarResourceManagement\Exception\ServiceException;
 use OCA\CalendarResourceManagement\Service\BuildingService;
 use OCA\CalendarResourceManagement\Service\ResourceService;
@@ -27,6 +30,8 @@ use OCP\Calendar\Room\IManager as IRoomManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IRequest;
+use OCP\IGroupManager;
+use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
@@ -47,6 +52,9 @@ class AdminController extends Controller {
 		private IRoomManager $roomManager,
 		private IResourceManager $resourceManager,
 		private IUserManager $userManager,
+		private IGroupManager $groupManager,
+		private RestrictionMapper $restrictionMapper,
+		private IDBConnection $db,
 		private LoggerInterface $logger,
 		private IL10N $l10n,
 		private IEventDispatcher $eventDispatcher,
@@ -69,6 +77,88 @@ class AdminController extends Controller {
 			],
 			array_values($users),
 		));
+	}
+
+
+	/**
+	 * List groups available for resource restrictions.
+	 */
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	#[FrontpageRoute(verb: 'GET', url: '/admin/groups')]
+	public function getGroups(string $search = ''): JSONResponse {
+		$groups = $this->groupManager->search($search, 100, 0);
+		$result = [];
+		foreach ($groups as $group) {
+			$result[] = ['id' => $group->getGID(), 'displayName' => $group->getDisplayName()];
+		}
+		return new JSONResponse($result);
+	}
+
+	/**
+	 * Read restriction state and assigned groups for an entity.
+	 */
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	#[FrontpageRoute(verb: 'GET', url: '/admin/restrictions/{entityType}/{id}')]
+	public function getRestrictions(string $entityType, int $id): JSONResponse {
+		if (!in_array($entityType, ['resource', 'room', 'vehicle'], true)) {
+			return $this->error($this->l10n->t('Unsupported resource type'), Http::STATUS_BAD_REQUEST);
+		}
+		try {
+			$entity = AMapper::getMapper($entityType, $this->db)?->find($id);
+			$groups = array_map(static fn (RestrictionModel $restriction): string => $restriction->getGroupId(),
+				$this->restrictionMapper->findAllByEntityTypeAndId($entityType, $id, 1000, 0));
+			return new JSONResponse([
+				'restricted' => $entity->isRestricted(),
+				'groupIds' => $groups,
+			]);
+		} catch (Throwable $e) {
+			return $this->error($this->l10n->t('Resource does not exist'), Http::STATUS_NOT_FOUND);
+		}
+	}
+
+	/**
+	 * Replace an entity's restriction settings.
+	 *
+	 * @param list<string> $groupIds
+	 */
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	#[FrontpageRoute(verb: 'PUT', url: '/admin/restrictions/{entityType}/{id}')]
+	public function updateRestrictions(string $entityType, int $id, bool $restricted = false, array $groupIds = []): JSONResponse {
+		if (!in_array($entityType, ['resource', 'room', 'vehicle'], true)) {
+			return $this->error($this->l10n->t('Unsupported resource type'), Http::STATUS_BAD_REQUEST);
+		}
+		$groupIds = array_values(array_unique(array_filter($groupIds, 'is_string')));
+		foreach ($groupIds as $groupId) {
+			if (!$this->groupManager->groupExists($groupId)) {
+				return $this->error($this->l10n->t('A selected group does not exist'), Http::STATUS_BAD_REQUEST);
+			}
+		}
+		try {
+			$mapper = AMapper::getMapper($entityType, $this->db);
+			$entity = $mapper->find($id);
+			$this->db->beginTransaction();
+			$this->restrictionMapper->deleteAllByEntityTypeAndId($entityType, $id);
+			foreach ($groupIds as $groupId) {
+				$model = new RestrictionModel();
+				$model->setEntityType($entityType);
+				$model->setEntityId($id);
+				$model->setGroupId($groupId);
+				$this->restrictionMapper->insert($model);
+			}
+			$entity->setRestricted($restricted);
+			$mapper->update($entity);
+			$this->db->commit();
+			if ($entityType === 'room') {
+				$this->roomManager->update();
+			} else {
+				$this->resourceManager->update();
+			}
+			return new JSONResponse(['restricted' => $restricted, 'groupIds' => $groupIds]);
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			$this->logger->error('Could not update resource restrictions', ['exception' => $e]);
+			return $this->error($this->l10n->t('Could not save restrictions'), Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
 	}
 
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
@@ -352,7 +442,7 @@ class AdminController extends Controller {
 
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	#[FrontpageRoute(verb: 'POST', url: '/admin/resources')]
-	public function createResource(string $name = '', ?int $buildingId = null, string $email = '', string $resourceType = 'default'): JSONResponse {
+	public function createResource(string $name = '', ?int $buildingId = null, string $email = '', string $resourceType = 'default', string $contactPersonUserId = ''): JSONResponse {
 		if (trim($name) === '') {
 			return $this->error($this->l10n->t('A name is required'), Http::STATUS_BAD_REQUEST);
 		}
@@ -362,9 +452,12 @@ class AdminController extends Controller {
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
 			return $this->error($this->l10n->t('A valid email address is required'), Http::STATUS_BAD_REQUEST);
 		}
+		if ($contactPersonUserId !== '' && !$this->userManager->userExists($contactPersonUserId)) {
+			return $this->error($this->l10n->t('Selected contact person does not exist'), Http::STATUS_BAD_REQUEST);
+		}
 
 		try {
-			$resource = $this->resourceService->createResource($name, $buildingId, $email, $resourceType);
+			$resource = $this->resourceService->createResource($name, $buildingId, $email, $resourceType, $contactPersonUserId);
 		} catch (ServiceException $e) {
 			return $this->serviceError($e);
 		} catch (Throwable $e) {
@@ -380,7 +473,7 @@ class AdminController extends Controller {
 
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	#[FrontpageRoute(verb: 'PUT', url: '/admin/resources/{id}')]
-	public function updateResource(int $id, string $name = '', ?int $buildingId = null, string $email = '', string $resourceType = 'default'): JSONResponse {
+	public function updateResource(int $id, string $name = '', ?int $buildingId = null, string $email = '', string $resourceType = 'default', string $contactPersonUserId = ''): JSONResponse {
 		if (trim($name) === '') {
 			return $this->error($this->l10n->t('A name is required'), Http::STATUS_BAD_REQUEST);
 		}
@@ -390,9 +483,12 @@ class AdminController extends Controller {
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
 			return $this->error($this->l10n->t('A valid email address is required'), Http::STATUS_BAD_REQUEST);
 		}
+		if ($contactPersonUserId !== '' && !$this->userManager->userExists($contactPersonUserId)) {
+			return $this->error($this->l10n->t('Selected contact person does not exist'), Http::STATUS_BAD_REQUEST);
+		}
 
 		try {
-			$resource = $this->resourceService->updateResource($id, $name, $buildingId, $email, $resourceType);
+			$resource = $this->resourceService->updateResource($id, $name, $buildingId, $email, $resourceType, $contactPersonUserId);
 		} catch (DoesNotExistException) {
 			return $this->error($this->l10n->t('Resource does not exist'), Http::STATUS_NOT_FOUND);
 		} catch (ServiceException $e) {
@@ -501,8 +597,11 @@ class AdminController extends Controller {
 			return $this->error($this->l10n->t('A valid email address is required'), Http::STATUS_BAD_REQUEST);
 		}
 
-		if (!in_array($vehicleType, ['bicycle', 'scooter', 'motorbike', 'car', 'plane', 'helicopter', 'other'], true)) {
-			return $this->error($this->l10n->t('A valid vehicle type is required'), Http::STATUS_BAD_REQUEST);
+		if (trim($vehicleType) === '') {
+			return $this->error($this->l10n->t('A vehicle type is required'), Http::STATUS_BAD_REQUEST);
+		}
+		if (mb_strlen(trim($vehicleType)) > 255) {
+			return $this->error($this->l10n->t('Vehicle type must not exceed 255 characters'), Http::STATUS_BAD_REQUEST);
 		}
 		if (trim($vehicleMake) === '' || trim($vehicleModel) === '') {
 			// TRANSLATORS "Make" is the manufacturer of a vehicle, e.g. Volkswagen, and "model" its product name, e.g. Golf
