@@ -9,6 +9,9 @@ declare(strict_types=1);
 namespace OCA\CalendarResourceManagement\Controller;
 
 use OCA\CalendarResourceManagement\AuditLog\Operation;
+use OCA\CalendarResourceManagement\Db\AMapper;
+use OCA\CalendarResourceManagement\Db\RestrictionMapper;
+use OCA\CalendarResourceManagement\Db\RestrictionModel;
 use OCA\CalendarResourceManagement\Exception\ServiceException;
 use OCA\CalendarResourceManagement\Service\BuildingService;
 use OCA\CalendarResourceManagement\Service\ResourceService;
@@ -25,6 +28,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\Calendar\Resource\IManager as IResourceManager;
 use OCP\Calendar\Room\IManager as IRoomManager;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IDBConnection;
+use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -47,6 +52,9 @@ class AdminController extends Controller {
 		private IRoomManager $roomManager,
 		private IResourceManager $resourceManager,
 		private IUserManager $userManager,
+		private IGroupManager $groupManager,
+		private RestrictionMapper $restrictionMapper,
+		private IDBConnection $db,
 		private LoggerInterface $logger,
 		private IL10N $l10n,
 		private IEventDispatcher $eventDispatcher,
@@ -69,6 +77,92 @@ class AdminController extends Controller {
 			],
 			array_values($users),
 		));
+	}
+
+	/**
+	 * List groups available for resource restrictions.
+	 */
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	#[FrontpageRoute(verb: 'GET', url: '/admin/groups')]
+	public function getGroups(string $search = ''): JSONResponse {
+		$groups = $this->groupManager->search($search, 100, 0);
+		$result = [];
+		foreach ($groups as $group) {
+			$result[] = ['id' => $group->getGID(), 'displayName' => $group->getDisplayName()];
+		}
+		return new JSONResponse($result);
+	}
+
+	/**
+	 * Read restriction state and assigned groups for an entity.
+	 */
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	#[FrontpageRoute(verb: 'GET', url: '/admin/restrictions/{entityType}/{id}')]
+	public function getRestrictions(string $entityType, int $id): JSONResponse {
+		if (!in_array($entityType, ['resource', 'room', 'vehicle'], true)) {
+			return $this->error($this->l10n->t('Unsupported resource type'), Http::STATUS_BAD_REQUEST);
+		}
+		try {
+			$entity = AMapper::getMapper($entityType, $this->db)?->find($id);
+			$groups = array_map(static fn (RestrictionModel $restriction): string => $restriction->getGroupId(),
+				$this->restrictionMapper->findAllByEntityTypeAndId($entityType, $id, 1000, 0));
+			return new JSONResponse([
+				'restricted' => $entity->isRestricted(),
+				'groupIds' => $groups,
+			]);
+		} catch (Throwable $e) {
+			return $this->error($this->l10n->t('Resource does not exist'), Http::STATUS_NOT_FOUND);
+		}
+	}
+
+	/**
+	 * Replace an entity's restriction settings.
+	 *
+	 * @param list<string> $groupIds
+	 */
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	#[FrontpageRoute(verb: 'PUT', url: '/admin/restrictions/{entityType}/{id}')]
+	public function updateRestrictions(string $entityType, int $id, bool $restricted = false, array $groupIds = []): JSONResponse {
+		if (!in_array($entityType, ['resource', 'room', 'vehicle'], true)) {
+			return $this->error($this->l10n->t('Unsupported resource type'), Http::STATUS_BAD_REQUEST);
+		}
+		$groupIds = array_values(array_unique(array_filter($groupIds, 'is_string')));
+		foreach ($groupIds as $groupId) {
+			if (!$this->groupManager->groupExists($groupId)) {
+				return $this->error($this->l10n->t('A selected group does not exist'), Http::STATUS_BAD_REQUEST);
+			}
+		}
+		$mapper = AMapper::getMapper($entityType, $this->db);
+		try {
+			$entity = $mapper->find($id);
+		} catch (DoesNotExistException) {
+			return $this->error($this->l10n->t('Resource does not exist'), Http::STATUS_NOT_FOUND);
+		}
+
+		$this->db->beginTransaction();
+		try {
+			$this->restrictionMapper->deleteAllByEntityTypeAndId($entityType, $id);
+			foreach ($groupIds as $groupId) {
+				$model = new RestrictionModel();
+				$model->setEntityType($entityType);
+				$model->setEntityId($id);
+				$model->setGroupId($groupId);
+				$this->restrictionMapper->insert($model);
+			}
+			$entity->setRestricted($restricted);
+			$mapper->update($entity);
+			$this->db->commit();
+			if ($entityType === 'room') {
+				$this->roomManager->update();
+			} else {
+				$this->resourceManager->update();
+			}
+			return new JSONResponse(['restricted' => $restricted, 'groupIds' => $groupIds]);
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			$this->logger->error('Could not update resource restrictions', ['exception' => $e]);
+			return $this->error($this->l10n->t('Could not save restrictions'), Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
 	}
 
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]

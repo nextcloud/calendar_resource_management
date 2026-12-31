@@ -6,12 +6,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import type { Building, NewRoom, Room, Story } from '../types/types.ts'
 
-import { mdiDelete, mdiPencil, mdiPlus } from '@mdi/js'
+import { mdiAccountLock, mdiDelete, mdiPencil, mdiPlus } from '@mdi/js'
 import { translate as t } from '@nextcloud/l10n'
 import { ref } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
+import PermissionsDialog from './dialogs/PermissionsDialog.vue'
 import RoomDialog from './dialogs/RoomDialog.vue'
 import { nameById } from '../utils/entities.ts'
 import { equipmentSummary } from '../utils/equipment.ts'
@@ -31,6 +32,8 @@ const emit = defineEmits<{
 
 const dialogOpen = ref(false)
 const editing = ref<Room | null>(null)
+const permissionsOpen = ref(false)
+const permissionsOf = ref<Room | null>(null)
 
 /**
  * Name of the building a room is located in.
@@ -52,6 +55,16 @@ function buildingName(storyId: number): string {
 function openDialog(room: Room | null = null): void {
 	editing.value = room
 	dialogOpen.value = true
+}
+
+/**
+ * Open the dialog to choose who can book the room.
+ *
+ * @param room The room to manage
+ */
+function openPermissions(room: Room): void {
+	permissionsOf.value = room
+	permissionsOpen.value = true
 }
 
 /**
@@ -126,6 +139,15 @@ function submit(room: NewRoom): void {
 									</template>
 								</NcButton>
 								<NcButton
+									:aria-label="t('calendar_resource_management', 'Permissions for room {name}', { name: room.name }, { escape: false, sanitize: false })"
+									:title="t('calendar_resource_management', 'Permissions')"
+									variant="tertiary"
+									@click="openPermissions(room)">
+									<template #icon>
+										<NcIconSvgWrapper :path="mdiAccountLock" />
+									</template>
+								</NcButton>
+								<NcButton
 									:aria-label="t('calendar_resource_management', 'Delete room {name}', { name: room.name }, { escape: false, sanitize: false })"
 									variant="tertiary"
 									@click="emit('delete', room.id)">
@@ -147,5 +169,10 @@ function submit(room: NewRoom): void {
 			:room="editing"
 			:stories="stories"
 			@submit="submit" />
+
+		<PermissionsDialog
+			v-model:open="permissionsOpen"
+			entityType="room"
+			:entry="permissionsOf" />
 	</NcSettingsSection>
 </template>

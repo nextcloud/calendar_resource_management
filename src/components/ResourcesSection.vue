@@ -6,12 +6,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import type { Building, NewResource, Resource } from '../types/types.ts'
 
-import { mdiDelete, mdiPencil, mdiPlus } from '@mdi/js'
+import { mdiAccountLock, mdiDelete, mdiPencil, mdiPlus } from '@mdi/js'
 import { translate as t } from '@nextcloud/l10n'
 import { ref } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
+import PermissionsDialog from './dialogs/PermissionsDialog.vue'
 import ResourceDialog from './dialogs/ResourceDialog.vue'
 import { nameById } from '../utils/entities.ts'
 
@@ -29,6 +30,8 @@ const emit = defineEmits<{
 
 const dialogOpen = ref(false)
 const editing = ref<Resource | null>(null)
+const permissionsOpen = ref(false)
+const permissionsOf = ref<Resource | null>(null)
 
 /**
  * Open the dialog to create a resource, or to edit the given one.
@@ -38,6 +41,16 @@ const editing = ref<Resource | null>(null)
 function openDialog(resource: Resource | null = null): void {
 	editing.value = resource
 	dialogOpen.value = true
+}
+
+/**
+ * Open the dialog to choose who can book the resource.
+ *
+ * @param resource The resource to manage
+ */
+function openPermissions(resource: Resource): void {
+	permissionsOf.value = resource
+	permissionsOpen.value = true
 }
 
 /**
@@ -102,6 +115,15 @@ function submit(resource: NewResource): void {
 									</template>
 								</NcButton>
 								<NcButton
+									:aria-label="t('calendar_resource_management', 'Permissions for resource {name}', { name: resource.name }, { escape: false, sanitize: false })"
+									:title="t('calendar_resource_management', 'Permissions')"
+									variant="tertiary"
+									@click="openPermissions(resource)">
+									<template #icon>
+										<NcIconSvgWrapper :path="mdiAccountLock" />
+									</template>
+								</NcButton>
+								<NcButton
 									:aria-label="t('calendar_resource_management', 'Delete resource {name}', { name: resource.name }, { escape: false, sanitize: false })"
 									variant="tertiary"
 									@click="emit('delete', resource.id)">
@@ -122,5 +144,10 @@ function submit(resource: NewResource): void {
 			:loading="loading"
 			:resource="editing"
 			@submit="submit" />
+
+		<PermissionsDialog
+			v-model:open="permissionsOpen"
+			entityType="resource"
+			:entry="permissionsOf" />
 	</NcSettingsSection>
 </template>
