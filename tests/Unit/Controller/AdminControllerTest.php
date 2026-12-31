@@ -11,6 +11,7 @@ namespace OCA\CalendarResourceManagement\Tests\Unit\Controller;
 use OCA\CalendarResourceManagement\Controller\AdminController;
 use OCA\CalendarResourceManagement\Db\BuildingModel;
 use OCA\CalendarResourceManagement\Db\ResourceModel;
+use OCA\CalendarResourceManagement\Db\RestrictionMapper;
 use OCA\CalendarResourceManagement\Db\RoomModel;
 use OCA\CalendarResourceManagement\Db\StoryModel;
 use OCA\CalendarResourceManagement\Db\VehicleModel;
@@ -26,6 +27,8 @@ use OCP\AppFramework\Http;
 use OCP\Calendar\Resource\IManager as IResourceManager;
 use OCP\Calendar\Room\IManager as IRoomManager;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IDBConnection;
+use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -76,6 +79,9 @@ class AdminControllerTest extends TestCase {
 			$this->roomManager,
 			$this->resourceManager,
 			$this->userManager,
+			$this->createMock(IGroupManager::class),
+			$this->createMock(RestrictionMapper::class),
+			$this->createMock(IDBConnection::class),
 			$this->logger,
 			$l10n,
 			$this->eventDispatcher,

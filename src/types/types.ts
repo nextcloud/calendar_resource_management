@@ -115,3 +115,15 @@ export interface NewVehicle {
 	range: number | null
 	seatingCapacity: number | null
 }
+
+export interface GroupOption {
+	id: string
+	label: string
+}
+
+export interface RestrictionState {
+	restricted: boolean
+	groupIds: string[]
+}
+
+export type EntityType = 'resource' | 'room' | 'vehicle'

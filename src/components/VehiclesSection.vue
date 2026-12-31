@@ -6,12 +6,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import type { Building, NewVehicle, Vehicle } from '../types/types.ts'
 
-import { mdiDelete, mdiPencil, mdiPlus } from '@mdi/js'
+import { mdiAccountLock, mdiDelete, mdiPencil, mdiPlus } from '@mdi/js'
 import { translate as t } from '@nextcloud/l10n'
 import { ref } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
+import PermissionsDialog from './dialogs/PermissionsDialog.vue'
 import VehicleDialog from './dialogs/VehicleDialog.vue'
 import { nameById } from '../utils/entities.ts'
 import { vehicleTypeLabel } from '../utils/vehicles.ts'
@@ -30,6 +31,8 @@ const emit = defineEmits<{
 
 const dialogOpen = ref(false)
 const editing = ref<Vehicle | null>(null)
+const permissionsOpen = ref(false)
+const permissionsOf = ref<Vehicle | null>(null)
 
 /**
  * Open the dialog to create a vehicle, or to edit the given one.
@@ -39,6 +42,16 @@ const editing = ref<Vehicle | null>(null)
 function openDialog(vehicle: Vehicle | null = null): void {
 	editing.value = vehicle
 	dialogOpen.value = true
+}
+
+/**
+ * Open the dialog to choose who can book the vehicle.
+ *
+ * @param vehicle The vehicle to manage
+ */
+function openPermissions(vehicle: Vehicle): void {
+	permissionsOf.value = vehicle
+	permissionsOpen.value = true
 }
 
 /**
@@ -103,6 +116,15 @@ function submit(vehicle: NewVehicle): void {
 									</template>
 								</NcButton>
 								<NcButton
+									:aria-label="t('calendar_resource_management', 'Permissions for vehicle {name}', { name: vehicle.name }, { escape: false, sanitize: false })"
+									:title="t('calendar_resource_management', 'Permissions')"
+									variant="tertiary"
+									@click="openPermissions(vehicle)">
+									<template #icon>
+										<NcIconSvgWrapper :path="mdiAccountLock" />
+									</template>
+								</NcButton>
+								<NcButton
 									:aria-label="t('calendar_resource_management', 'Delete vehicle {name}', { name: vehicle.name }, { escape: false, sanitize: false })"
 									variant="tertiary"
 									@click="emit('delete', vehicle.id)">
@@ -123,5 +145,10 @@ function submit(vehicle: NewVehicle): void {
 			:loading="loading"
 			:vehicle="editing"
 			@submit="submit" />
+
+		<PermissionsDialog
+			v-model:open="permissionsOpen"
+			entityType="vehicle"
+			:entry="permissionsOf" />
 	</NcSettingsSection>
 </template>
